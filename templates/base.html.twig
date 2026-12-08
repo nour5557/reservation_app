@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Réservations{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Liens du menu : un peu plus clairs au survol, et bien visibles sur la page actuelle */
+        .navbar .nav-link {
+            border-radius: 0.375rem;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+        .navbar .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        .navbar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-weight: 600;
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">📅 Réservations</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        {# Nom de la route de la page actuelle (ex : app_ressource_index), pour savoir quel lien mettre en "active" #}
+        {% set route = app.request.attributes.get('_route') %}
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                {% if is_granted('ROLE_USER') %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_ressource' ? 'active' }}" href="{{ path('app_ressource_index') }}">Ressources</a></li>
+                    {% if not is_granted('ROLE_ADMIN') %}
+                        <li class="nav-item"><a class="nav-link {{ route starts with 'app_reservation' ? 'active' }}" href="{{ path('app_reservation_index') }}">Mes réservations</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_calendrier' ? 'active' }}" href="{{ path('app_calendrier') }}">Calendrier</a></li>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'admin_reservation' ? 'active' }}" href="{{ path('admin_reservation_index') }}">Gérer les réservations</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_categorie' ? 'active' }}" href="{{ path('app_categorie_index') }}">Catégories</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'admin_user' ? 'active' }}" href="{{ path('admin_user_index') }}">Utilisateurs</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'admin_dashboard' ? 'active' }}" href="{{ path('admin_dashboard') }}">Dashboard</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if app.user %}
+                    <li class="nav-item"><span class="navbar-text me-3">{{ app.user.email }}</span></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_logout') }}">Déconnexion</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_login' ? 'active' }}" href="{{ path('app_login') }}">Connexion</a></li>
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'app_register' ? 'active' }}" href="{{ path('app_register') }}">Inscription</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container mb-5">
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</main>
+
+{# Fenêtre de confirmation commune (remplace le confirm() du navigateur) #}
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmMessage">Êtes-vous sûr ?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmOk">Confirmer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Confirmation avant suppression / annulation :
+    // chaque formulaire avec la classe "confirm-form" ouvre la fenêtre au lieu de s'envoyer directement.
+    const fenetre = new bootstrap.Modal(document.getElementById('confirmModal'));
+    let formulaireAEnvoyer = null;
+
+    document.querySelectorAll('.confirm-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();                       // on bloque l'envoi
+            formulaireAEnvoyer = form;                    // on retient quel formulaire envoyer
+            document.getElementById('confirmMessage').textContent = form.dataset.message; // texte de data-message
+            fenetre.show();                               // on affiche la fenêtre
+        });
+    });
+
+    // Clic sur "Confirmer" : on envoie vraiment le formulaire (POST + jeton CSRF, comme avant)
+    document.getElementById('confirmOk').addEventListener('click', function () {
+        formulaireAEnvoyer.submit();
+    });
+    // Les messages (flash) disparaissent tout seuls après 3 secondes.
+    // setTimeout attend 3000 millisecondes, puis on ferme chaque alerte avec Bootstrap (petit effet de fondu).
+    setTimeout(function () {
+        document.querySelectorAll('.alert-dismissible').forEach(function (alerte) {
+            bootstrap.Alert.getOrCreateInstance(alerte).close();
+        });
+    }, 3000);
+</script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

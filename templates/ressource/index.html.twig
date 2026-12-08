@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ressources{% endblock %}
+{% block body %}
+    <div class="d-flex justify-content-between mb-3">
+        <h1>Ressources</h1>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_ressource_new') }}" class="btn btn-primary align-self-center">+ Nouvelle ressource</a>
+        {% endif %}
+    </div>
+
+    {# Une seule barre de recherche : on tape le nom et on clique sur Rechercher #}
+    <form method="get" class="input-group mb-4">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher une ressource par nom...">
+        <button class="btn btn-primary">Rechercher</button>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Nom</th><th>Type</th><th>Catégorie</th><th>Capacité</th><th>État</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for r in ressources %}
+            <tr>
+                <td><a href="{{ path('app_ressource_show', {id: r.id}) }}">{{ r.nom }}</a></td>
+                <td>{{ r.type == 'salle' ? 'Salle' : 'Matériel' }}</td>
+                <td>{{ r.categorie.nom }}</td>
+                <td>{{ r.capacite ?? '—' }}</td>
+                <td>
+                    {% if r.etat == 'disponible' %}
+                        <span class="badge bg-success">Disponible</span>
+                    {% else %}
+                        <span class="badge bg-secondary">En maintenance</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    {% if r.etat == 'disponible' and not is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_reservation_new', {ressource: r.id}) }}" class="btn btn-sm btn-primary">Réserver</a>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_ressource_edit', {id: r.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <form method="post" action="{{ path('app_ressource_delete', {id: r.id}) }}" class="d-inline confirm-form" data-message="Supprimer cette ressource ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ r.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center">Aucune ressource trouvée.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {# Pagination : on garde la recherche (q) dans chaque lien pour ne pas la perdre en changeant de page #}
+    {% if nbPages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ page <= 1 ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_ressource_index', {q: q, page: page - 1}) }}">Précédent</a>
+                </li>
+                {% for p in 1..nbPages %}
+                    <li class="page-item {{ p == page ? 'active' }}">
+                        <a class="page-link" href="{{ path('app_ressource_index', {q: q, page: p}) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {{ page >= nbPages ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_ressource_index', {q: q, page: page + 1}) }}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

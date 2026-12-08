@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% block title %}Accueil{% endblock %}
+
+{% block stylesheets %}
+    {# Pour utiliser une image locale à la place : mettez-la dans public/images/
+       puis remplacez l'adresse https://... par {{ asset('images/accueil.jpg') }} #}
+    <style>
+        /* Grande bannière avec une image de fond (photo gratuite Unsplash).
+           Le dégradé noir transparent par-dessus rend le texte blanc lisible.
+           Si l'image ne charge pas (pas d'internet), on voit juste la couleur bleu foncé. */
+        .hero {
+            background-color: #1e3a5f;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+                              url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;      /* l'image remplit toute la bannière */
+            background-position: center;
+            min-height: 420px;
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {# --- Bannière principale --- #}
+    <div class="hero rounded-4 text-white d-flex align-items-center p-5 mb-5 shadow">
+        <div>
+            <h1 class="display-4 fw-bold">Réservation de salles et de matériel</h1>
+            <p class="lead col-lg-8">Consultez les ressources de l'école, réservez un créneau en quelques clics et suivez l'état de vos demandes.</p>
+
+            {% if app.user %}
+                <a class="btn btn-primary btn-lg me-2" href="{{ path('app_ressource_index') }}">Voir les ressources</a>
+                {% if not is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-outline-light btn-lg" href="{{ path('app_reservation_new') }}">Nouvelle réservation</a>
+                {% endif %}
+            {% else %}
+                <a class="btn btn-primary btn-lg me-2" href="{{ path('app_login') }}">Connexion</a>
+                <a class="btn btn-outline-light btn-lg" href="{{ path('app_register') }}">Créer un compte</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {# --- 3 cartes qui expliquent le fonctionnement --- #}
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4">
+                <div class="feature-icon mb-2">🏫</div>
+                <h5>Ressources</h5>
+                <p class="text-muted mb-0">Salles, laboratoires et matériel : trouvez ce dont vous avez besoin.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4">
+                <div class="feature-icon mb-2">📝</div>
+                <h5>Réserver</h5>
+                <p class="text-muted mb-0">Choisissez un créneau et envoyez votre demande à l'administrateur.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4">
+                <div class="feature-icon mb-2">📅</div>
+                <h5>Calendrier</h5>
+                <p class="text-muted mb-0">Visualisez toutes les réservations validées de la semaine.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

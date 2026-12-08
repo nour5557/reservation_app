@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes réservations{% endblock %}
+{% block body %}
+    <div class="d-flex justify-content-between mb-3">
+        <h1>Mes réservations</h1>
+        <a href="{{ path('app_reservation_new') }}" class="btn btn-primary align-self-center">+ Nouvelle réservation</a>
+    </div>
+
+    {% set badges = {'en_attente': 'warning', 'validee': 'success', 'refusee': 'danger', 'annulee': 'secondary'} %}
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Ressource</th><th>Début</th><th>Fin</th><th>Motif</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        {% for r in reservations %}
+            <tr>
+                <td>{{ r.ressource.nom }}</td>
+                <td>{{ r.dateDebut|date('d/m/Y H:i') }}</td>
+                <td>{{ r.dateFin|date('d/m/Y H:i') }}</td>
+                <td>{{ r.motif }}</td>
+                <td><span class="badge bg-{{ badges[r.statut] }}">{{ r.statut|replace({'_': ' '}) }}</span></td>
+                <td class="text-end">
+                    {% if r.statut == 'en_attente' %}
+                        <form method="post" action="{{ path('app_reservation_annuler', {id: r.id}) }}" class="confirm-form" data-message="Annuler cette réservation ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ r.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

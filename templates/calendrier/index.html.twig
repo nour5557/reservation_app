@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}Calendrier{% endblock %}
+{% block body %}
+    <h1 class="mb-3">Calendrier des réservations validées</h1>
+    <div id="calendar"></div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+    <script>
+        new FullCalendar.Calendar(document.getElementById('calendar'), {
+            initialView: 'timeGridWeek',
+            locale: 'fr',             // jours et mois en français
+            firstDay: 1,              // la semaine commence le lundi
+            allDaySlot: false,
+            nowIndicator: true,       // ligne rouge sur l'heure actuelle
+            scrollTime: '08:00:00',   // on arrive directement sur 8h, mais toute la journée reste visible
+            height: 'auto',
+            // Textes des boutons en français
+            buttonText: { today: "Aujourd'hui", month: 'Mois', week: 'Semaine', day: 'Jour' },
+            headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+            // Heures affichées en format 24h (14:00 au lieu de 2pm)
+            slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+            eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+            events: '{{ path('api_reservations') }}'
+        }).render();
+    </script>
+{% endblock %}

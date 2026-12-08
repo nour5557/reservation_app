@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block body %}
+    <h1 class="mb-3">Utilisateurs</h1>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Réservations</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u.prenom }} {{ u.nom }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    {% if 'ROLE_ADMIN' in u.roles %}
+                        <span class="badge bg-danger">Admin</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Utilisateur</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.reservations|length }}</td>
+                <td class="text-end">
+                    {# Pas de bouton Supprimer / Retirer admin sur son propre compte #}
+                    {% if u.id != app.user.id %}
+                        {% if 'ROLE_ADMIN' in u.roles %}
+                            <form method="post" action="{{ path('admin_user_retirer_admin', {id: u.id}) }}" class="d-inline confirm-form" data-message="Retirer le rôle administrateur à {{ u.prenom }} {{ u.nom }} ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('retirer_admin' ~ u.id) }}">
+                                <button class="btn btn-sm btn-outline-warning">Retirer admin</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{{ path('admin_user_promouvoir', {id: u.id}) }}" class="d-inline confirm-form" data-message="Donner le rôle administrateur à {{ u.prenom }} {{ u.nom }} ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('promouvoir' ~ u.id) }}">
+                                <button class="btn btn-sm btn-outline-success">Promouvoir admin</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{{ path('admin_user_delete', {id: u.id}) }}" class="d-inline confirm-form" data-message="Supprimer cet utilisateur ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ u.id) }}">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center">Aucun utilisateur.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

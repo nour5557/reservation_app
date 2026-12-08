@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier la ressource{% endblock %}
+{% block body %}
+    <h1 class="mb-4">Modifier « {{ ressource.nom }} »</h1>
+    {{ include('ressource/_form.html.twig') }}
+{% endblock %}

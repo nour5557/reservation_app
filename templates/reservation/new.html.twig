@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouvelle réservation{% endblock %}
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <h1 class="mb-4">Nouvelle réservation</h1>
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary mt-3" type="submit">Envoyer la demande</button>
+                <a href="{{ path('app_reservation_index') }}" class="btn btn-secondary mt-3">Retour</a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

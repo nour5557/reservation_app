@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscription{% endblock %}
+{% block body %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h1 class="mb-4">Créer un compte</h1>
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary mt-3" type="submit">S'inscrire</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+    <h1 class="mb-4">Dashboard</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4"><div class="card p-3"><h6>Total réservations</h6><h2>{{ total }}</h2></div></div>
+        <div class="col-md-4"><div class="card p-3"><h6>En attente</h6><h2>{{ enAttente }}</h2></div></div>
+        <div class="col-md-4"><div class="card p-3"><h6>Validées</h6><h2>{{ validees }}</h2></div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4"><h5>Heures réservées par ressource</h5><canvas id="chartRessources"></canvas></div>
+        <div class="col-md-6 mb-4"><h5>Créneaux les plus demandés (heure de début)</h5><canvas id="chartHeures"></canvas></div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('chartRessources'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels|json_encode|raw }},
+                datasets: [{ label: 'Heures', data: {{ data|json_encode|raw }}, backgroundColor: '#0d6efd' }]
+            }
+        });
+        new Chart(document.getElementById('chartHeures'), {
+            type: 'line',
+            data: {
+                labels: {{ heuresLabels|json_encode|raw }},
+                datasets: [{ label: 'Réservations', data: {{ heuresData|json_encode|raw }}, borderColor: '#198754', tension: 0.3 }]
+            }
+        });
+    </script>
+{% endblock %}

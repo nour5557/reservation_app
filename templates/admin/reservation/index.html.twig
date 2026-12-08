@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% block title %}Gestion des réservations{% endblock %}
+{% block body %}
+    <h1 class="mb-3">Gestion des réservations</h1>
+
+    <form method="get" class="mb-3 d-flex gap-2">
+        <select name="statut" class="form-select w-auto">
+            <option value="">Tous les statuts</option>
+            {% for s in ['en_attente', 'validee', 'refusee', 'annulee'] %}
+                <option value="{{ s }}" {{ statut == s ? 'selected' }}>{{ s|replace({'_': ' '}) }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary">Filtrer</button>
+    </form>
+
+    {% set badges = {'en_attente': 'warning', 'validee': 'success', 'refusee': 'danger', 'annulee': 'secondary'} %}
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr><th>Utilisateur</th><th>Ressource</th><th>Début</th><th>Fin</th><th>Motif</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for r in reservations %}
+            <tr>
+                <td>{{ r.user.prenom }} {{ r.user.nom }}</td>
+                <td>{{ r.ressource.nom }}</td>
+                <td>{{ r.dateDebut|date('d/m/Y H:i') }}</td>
+                <td>{{ r.dateFin|date('d/m/Y H:i') }}</td>
+                <td>{{ r.motif }}</td>
+                <td><span class="badge bg-{{ badges[r.statut] }}">{{ r.statut|replace({'_': ' '}) }}</span></td>
+                <td>
+                    {% if r.statut == 'en_attente' %}
+                        <div class="d-flex gap-1">
+                            <form method="post" action="{{ path('admin_reservation_valider', {id: r.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('valider' ~ r.id) }}">
+                                <button class="btn btn-sm btn-success">Valider</button>
+                            </form>
+                            <form method="post" action="{{ path('admin_reservation_refuser', {id: r.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('refuser' ~ r.id) }}">
+                                <button class="btn btn-sm btn-danger">Refuser</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

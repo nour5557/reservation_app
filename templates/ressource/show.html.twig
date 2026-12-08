@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ ressource.nom }}{% endblock %}
+{% block body %}
+    <h1 class="mb-3">{{ ressource.nom }}</h1>
+    <table class="table w-auto">
+        <tr><th>Type</th><td>{{ ressource.type == 'salle' ? 'Salle' : 'Matériel' }}</td></tr>
+        <tr><th>Catégorie</th><td>{{ ressource.categorie.nom }}</td></tr>
+        <tr><th>Capacité</th><td>{{ ressource.capacite ?? '—' }}</td></tr>
+        <tr><th>État</th><td>
+            {% if ressource.etat == 'disponible' %}
+                <span class="badge bg-success">Disponible</span>
+            {% else %}
+                <span class="badge bg-secondary">En maintenance</span>
+            {% endif %}
+        </td></tr>
+        <tr><th>Description</th><td>{{ ressource.description ?? '—' }}</td></tr>
+    </table>
+
+    {% if ressource.etat == 'disponible' and not is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_reservation_new', {ressource: ressource.id}) }}" class="btn btn-primary">Réserver</a>
+    {% endif %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_ressource_edit', {id: ressource.id}) }}" class="btn btn-outline-primary">Modifier</a>
+    {% endif %}
+    <a href="{{ path('app_ressource_index') }}" class="btn btn-secondary">Retour</a>
+{% endblock %}
